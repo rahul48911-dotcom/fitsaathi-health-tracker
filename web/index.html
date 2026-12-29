@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>FitSaathi — Daily Health, Calorie & Protein Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="FitSaathi logo" />
+        <div>
+          <h1>FitSaathi</h1>
+          <p id="headerSubtitle">42 yrs · 5'10.5" · 92 kg → 85 kg (Eggetarian)</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="themeToggle" class="icon-btn" title="Theme badlo">🌓 Theme</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- DASHBOARD TAB -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="grid-2">
+          <!-- Calorie & Macro Card -->
+          <div class="card">
+            <div class="section-title">
+              <span>Aaj ka Calorie &amp; Protein Target</span>
+              <span class="badge" id="deficitBadge">-550 kcal deficit</span>
+            </div>
+            <div class="hero-stats">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 160 160" width="148" height="148" aria-label="Calorie progress ring">
+                  <circle cx="80" cy="80" r="66" fill="none" stroke="var(--surface-2)" stroke-width="14"></circle>
+                  <circle id="calRing" cx="80" cy="80" r="66" fill="none" stroke="var(--primary)" stroke-width="14"
+                          stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="414.69"
+                          transform="rotate(-90 80 80)" style="transition:stroke-dashoffset 0.4s ease,stroke 0.3s ease;"></circle>
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-val mono" id="calRemaining">1972</div>
+                  <div class="ring-lbl" id="calRemainingLbl">kcal baaki</div>
+                </div>
+              </div>
+              <div class="macro-list">
+                <div class="macro-row">
+                  <label>
+                    <span>Protein</span>
+                    <span class="sub mono" id="protStat">0 / 136 g</span>
+                  </label>
+                  <div class="bar-bg"><div id="protBar" class="bar-fill" style="width:0%;background:var(--protein);"></div></div>
+                </div>
+                <div class="macro-row">
+                  <label>
+                    <span>Carbs</span>
+                    <span class="sub mono" id="carbStat">0 / 233 g</span>
+                  </label>
+                  <div class="bar-bg"><div id="carbBar" class="bar-fill" style="width:0%;background:var(--carbs);"></div></div>
+                </div>
+                <div class="macro-row">
+                  <label>
+                    <span>Healthy Fat</span>
+                    <span class="sub mono" id="fatStat">0 / 55 g</span>
+                  </label>
+                  <div class="bar-bg"><div id="fatBar" class="bar-fill" style="width:0%;background:var(--fat);"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid-3" style="margin-top:14px;">
+              <div class="kpi">
+                <div class="val mono" id="kpiMaint">2522</div>
+                <div class="lbl">Maintenance kcal</div>
+              </div>
+              <div class="kpi">
+                <div class="val mono" id="kpiTarget">1972</div>
+                <div class="lbl">Daily Target</div>
+              </div>
+              <div class="kpi">
+                <div class="val mono" id="kpiEaten">0</div>
+                <div class="lbl">Aaj Khaya</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Samsung Health Watch Card -->
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="section-title">
+                <span>⌚ Samsung Health Watch</span>
+                <span class="badge egg" id="watchSyncBadge">CSV / Manual</span>
+              </div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
+                <div>
+                  <span style="font-size:30px;font-weight:800;" class="mono" id="stepsCount">0</span>
+                  <span class="muted mono" id="stepsGoalLbl">/ 8,000 steps</span>
+                </div>
+                <span class="badge" id="stepsPct">0%</span>
+              </div>
+              <div class="bar-bg" style="height:10px;">
+                <div id="stepsBar" class="bar-fill" style="width:0%;background:var(--accent);"></div>
+              </div>
+              <div class="grid-3" style="margin-top:12px;">
+                <div class="kpi">
+                  <div class="val mono" id="watchActiveCal">0</div>
+                  <div class="lbl">Active kcal</div>
+                </div>
+                <div class="kpi">
+                  <div class="val mono" id="watchDistKm">0.0</div>
+                  <div class="lbl">Distance (km)</div>
+                </div>
+                <div class="kpi">
+                  <div class="val mono" id="waterStat">0.0 L</div>
+                  <div class="lbl">Paani (+250ml)</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-soft btn-sm" style="flex:1;cursor:pointer;">
+                📂 Import CSV
+                <input id="csvUploadHome" type="file" accept=".csv,text/csv" hidden />
+              </label>
+              <button id="quickStepEditBtn" class="btn btn-soft btn-sm" style="flex:1;">✏️ Steps Update</button>
+              <button id="addWaterBtn" class="btn btn-primary btn-sm">💧 +250ml</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="section-title"><span>Jaldi Khana Log Karo</span><span class="muted">Photo · Voice · Search</span></div>
+          <div class="quick-actions">
+            <button class="action-tile" data-goto="log" data-focus="photo">
+              <span class="ico">📸</span>
+              <span class="t">Photo se Check</span>
+              <span class="s">Camera ya Gallery</span>
+            </button>
+            <button class="action-tile" data-goto="log" data-focus="voice">
+              <span class="ico">🎙️</span>
+              <span class="t">Bol kar Log</span>
+              <span class="s">Hinglish Voice</span>
+            </button>
+            <button class="action-tile" data-goto="log" data-focus="search">
+              <span class="ico">🍳</span>
+              <span class="t">Food Search</span>
+              <span class="s">55+ Egg/Veg items</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's Meals -->
+        <div class="card">
+          <div class="section-title">
+            <span>Aaj ke Meals</span>
+            <span class="muted" id="todayMealCount">0 items</span>
+          </div>
+          <div id="todayMealsList"></div>
+        </div>
+      </section>
+
+      <!-- LOG FOOD TAB -->
+      <section id="tab-log" class="tab-panel">
+        <!-- Meal Type Selector -->
+        <div class="card">
+          <div class="section-title"><span>Meal Type Chuno</span><span class="badge veg">Eggetarian First</span></div>
+          <div class="chips" id="mealTypeChips">
+            <button class="chip active" data-meal="Nashta">🌅 Nashta</button>
+            <button class="chip" data-meal="Lunch">☀️ Lunch</button>
+            <button class="chip" data-meal="Snack">🍵 Evening Snack</button>
+            <button class="chip" data-meal="Dinner">🌙 Dinner</button>
+          </div>
+        </div>
+
+        <!-- Voice Command Card -->
+        <div class="card" id="voiceSection">
+          <div class="section-title">
+            <span>🎙️ Voice Command se Log Karo (Hinglish)</span>
+            <span class="badge" id="voiceStatus">Ready</span>
+          </div>
+          <div class="voice-box">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="micBtn" class="btn btn-primary" style="flex:1;min-width:180px;">🎙️ Bolna Shuru Karo</button>
+              <button id="parseVoiceBtn" class="btn btn-soft">🔍 Calculate Karo</button>
+            </div>
+            <input id="voiceTextInput" class="input" type="text"
+                   placeholder='Example: "2 boiled egg aur 1 plate poha" ya "2 roti aur 1 katori dal"' />
+            <div class="chips" id="voiceExamples">
+              <button class="chip" data-sample="2 boiled egg aur 1 cup chai">2 boiled egg + chai</button>
+              <button class="chip" data-sample="2 roti aur 1 katori dal tadka aur 1 katori dahi">2 roti + dal + dahi</button>
+              <button class="chip" data-sample="100g paneer bhurji aur 2 moong chilla">paneer bhurji + chilla</button>
+              <button class="chip" data-sample="1 scoop whey protein aur 1 banana">whey + banana</button>
+            </div>
+            <div id="voiceParsedResults"></div>
+          </div>
+        </div>
+
+        <!-- Photo Food Check Card -->
+        <div class="card" id="photoSection">
+          <div class="section-title">
+            <span>📸 Photo se Calorie &amp; Protein Check</span>
+            <span class="badge egg" id="photoAiMode">Offline Presets / Gemini</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <label class="btn btn-primary" style="flex:1;cursor:pointer;">
+              📷 Camera / Photo Upload
+              <input id="photoInput" type="file" accept="image/*" capture="environment" hidden />
+            </label>
+            <button id="analyzePhotoBtn" class="btn btn-accent" disabled>✨ Analyze Photo</button>
+          </div>
+          <p class="muted" style="margin:0 0 10px;">
+            Profile tab me apna free Gemini API Key daalne par kisi bhi meal photo ka real-time AI breakdown milega. Bina key ke neeche diye instant Eggetarian meal presets try karein!
+          </p>
+          <div id="photoPreviewWrap" style="display:none;margin-bottom:10px;">
+            <img id="photoPreviewImg" class="photo-preview" alt="Uploaded meal preview" />
+          </div>
+          <div class="chips" id="samplePhotoChips" style="margin-bottom:10px;"></div>
+          <div id="photoResults"></div>
+        </div>
+
+        <!-- Search Food Database -->
+        <div class="card" id="searchSection">
+          <div class="section-title"><span>🍳 Indian Food Database (Eggetarian + Occasional)</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input id="foodSearchInput" class="input" style="flex:1;min-width:190px;" type="text"
+                   placeholder="Search: anda, paneer, soya, dal, roti, poha..." />
+          </div>
+          <div class="chips" id="dietFilterChips" style="margin-bottom:12px;">
+            <button class="chip active" data-filter="default">Veg + Egg (Daily)</button>
+            <button class="chip" data-filter="veg">Sirf Veg</button>
+            <button class="chip" data-filter="egg">Egg Special</button>
+            <button class="chip" data-filter="nonveg">Occasional Non-Veg</button>
+            <button class="chip" data-filter="all">Sab Dikhao</button>
+          </div>
+          <div class="food-grid" id="foodDbGrid"></div>
+        </div>
+
+        <!-- Manual Custom Entry -->
+        <div class="card">
+          <div class="section-title"><span>➕ Custom Food Entry</span></div>
+          <form id="manualFoodForm" class="form-grid">
+            <div style="grid-column:span 2;">
+              <label class="field-lbl">Food ka Naam</label>
+              <input class="input" name="name" required placeholder="e.g. Ghar ka Sprouts Salad" />
+            </div>
+            <div>
+              <label class="field-lbl">Calories (kcal)</label>
+              <input class="input mono" name="calories" type="number" min="1" required placeholder="200" />
+            </div>
+            <div>
+              <label class="field-lbl">Protein (g)</label>
+              <input class="input mono" name="protein" type="number" step="0.5" min="0" required placeholder="14" />
+            </div>
+            <div>
+              <label class="field-lbl">Carbs (g)</label>
+              <input class="input mono" name="carbs" type="number" step="0.5" min="0" placeholder="20" />
+            </div>
+            <div>
+              <label class="field-lbl">Fat (g)</label>
+              <input class="input mono" name="fat" type="number" step="0.5" min="0" placeholder="6" />
+            </div>
+            <div style="grid-column:span 2;">
+              <button class="btn btn-primary" type="submit" style="width:100%;">Meal Add Karo</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- PROGRESS TAB -->
+      <section id="tab-progress" class="tab-panel">
+        <div class="card">
+          <div class="section-title">
+            <span>⚖️ Weight Loss Journey (92 kg → 85 kg)</span>
+            <span class="badge veg" id="etaBadge">~14 weeks</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="kpi">
+              <div class="val mono" id="progCurrentWt">92.0 kg</div>
+              <div class="lbl">Current Weight</div>
+            </div>
+            <div class="kpi">
+              <div class="val mono" id="progTargetWt">85.0 kg</div>
+              <div class="lbl">Target Weight</div>
+            </div>
+            <div class="kpi">
+              <div class="val mono" id="progBmi">28.7 → 26.5</div>
+              <div class="lbl">BMI Trend</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <input id="weightLogInput" class="input mono" type="number" step="0.1" min="30" max="250"
+                   style="flex:1;min-width:160px;" placeholder="Aaj ka weight (kg), e.g. 91.6" />
+            <button id="saveWeightBtn" class="btn btn-primary">Log Weight</button>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="weightChart" width="840" height="230"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-title"><span>🔥 Last 7 Days Calories</span><span class="muted">Target line</span></div>
+            <div class="chart-wrap">
+              <canvas id="calChart" width="420" height="210"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><span>⌚ Last 7 Days Steps</span><span class="muted">Samsung Watch</span></div>
+            <div class="chart-wrap">
+              <canvas id="stepsChart" width="420" height="210"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE & SYNC TAB -->
+      <section id="tab-profile" class="tab-panel">
+        <div class="card">
+          <div class="section-title">
+            <span>👤 Apna Profile &amp; Maintenance Targets</span>
+            <span class="badge egg">Pre-filled for you</span>
+          </div>
+          <form id="profileForm" class="form-grid">
+            <div>
+              <label class="field-lbl">Age (Saal)</label>
+              <input class="input mono" name="age" type="number" min="15" max="100" required />
+            </div>
+            <div>
+              <label class="field-lbl">Gender (BMR Formula ke liye)</label>
+              <select name="sex">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Height (Feet)</label>
+              <input class="input mono" name="heightFt" type="number" min="3" max="8" required />
+            </div>
+            <div>
+              <label class="field-lbl">Height (Inches)</label>
+              <input class="input mono" name="heightIn" type="number" step="0.5" min="0" max="11.5" required />
+            </div>
+            <div>
+              <label class="field-lbl">Current Weight (kg)</label>
+              <input class="input mono" name="currentWeight" type="number" step="0.1" min="30" max="250" required />
+            </div>
+            <div>
+              <label class="field-lbl">Target Weight (kg)</label>
+              <input class="input mono" name="targetWeight" type="number" step="0.1" min="30" max="250" required />
+            </div>
+            <div>
+              <label class="field-lbl">Diet Preference</label>
+              <select name="dietType">
+                <option value="eggetarian">Eggetarian (Veg + Eggs, occasional Non-Veg)</option>
+                <option value="veg">Pure Vegetarian</option>
+                <option value="nonveg">Non-Vegetarian</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Activity Level (Maintenance ke liye)</label>
+              <select name="activityLevel">
+                <option value="sedentary">Desk Job (&lt;4k steps)</option>
+                <option value="light">Light Active (5k-8k steps)</option>
+                <option value="moderate">Moderate Active (8k-11k steps)</option>
+                <option value="active">Very Active (Daily heavy workout)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Healthy Weight Loss Pace</label>
+              <select name="weeklyLossKg">
+                <option value="0.25">0.25 kg / week (Aaram se, -275 kcal)</option>
+                <option value="0.5">0.5 kg / week (Recommended, -550 kcal)</option>
+                <option value="0.75">0.75 kg / week (Fast, -825 kcal)</option>
+                <option value="0">Maintain Weight (0 deficit)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Protein Ratio (per kg Target Wt)</label>
+              <select name="proteinPerKgTarget">
+                <option value="1.2">1.2 g/kg (Standard)</option>
+                <option value="1.4">1.4 g/kg (Active)</option>
+                <option value="1.6">1.6 g/kg (Recommended Fat Loss)</option>
+                <option value="1.8">1.8 g/kg (High Muscle Retention)</option>
+                <option value="2.0">2.0 g/kg (Strength Training)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Daily Watch Step Goal</label>
+              <input class="input mono" name="stepGoal" type="number" step="500" min="2000" max="30000" required />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:10px 0;">
+                <input type="checkbox" name="includeWatchCalories" style="width:18px;height:18px;" />
+                Watch active kcal target me jodo
+              </label>
+            </div>
+            <div style="grid-column:span 2;">
+              <label class="field-lbl">Optional: Gemini API Key (Real-time Photo Vision AI ke liye)</label>
+              <input class="input" name="geminiApiKey" type="password" placeholder="Sirf aapke browser me locally save hoti hai" />
+            </div>
+            <div style="grid-column:span 2;">
+              <button class="btn btn-primary" type="submit" style="width:100%;">Targets Save &amp; Recalculate Karo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>⌚ Samsung Health Connect Guide</span></div>
+          <ol class="muted" style="margin:0;padding-left:18px;line-height:1.7;">
+            <li><strong>Android App (Automatic Sync):</strong> Samsung Health &rarr; Settings &rarr; <strong>Health Connect</strong> enable karo aur FitSaathi Android app ko Steps &amp; Active Calories permission do.</li>
+            <li><strong>Web App (CSV Export):</strong> Samsung Health &rarr; Settings &rarr; <strong>Download personal data</strong> &rarr; pedometer day summary CSV file yahan neeche upload karo.</li>
+          </ol>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              📂 Samsung Health CSV Upload
+              <input id="csvUploadProfile" type="file" accept=".csv,text/csv" hidden />
+            </label>
+            <button id="exportJsonBtn" class="btn btn-soft btn-sm">⬇️ Backup JSON</button>
+            <button id="resetDataBtn" class="btn btn-danger btn-sm">🗑️ Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="home"><span class="ico">🏠</span><span>Dashboard</span></button>
+    <button class="nav-btn" data-tab="log"><span class="ico">🍽️</span><span>Food Log</span></button>
+    <button class="nav-btn" data-tab="progress"><span class="ico">📈</span><span>Progress</span></button>
+    <button class="nav-btn" data-tab="profile"><span class="ico">⚙️</span><span>Profile</span></button>
+  </nav>
+
+  <script src="./nutrition-db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

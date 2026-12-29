@@ -1,0 +1,19 @@
+{
+  "name": "FitSaathi — Daily Health & Calorie Tracker",
+  "short_name": "FitSaathi",
+  "description": "Samsung Health watch steps, Hinglish voice & photo food logging, maintenance calories aur protein tracker (Eggetarian friendly).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1416",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

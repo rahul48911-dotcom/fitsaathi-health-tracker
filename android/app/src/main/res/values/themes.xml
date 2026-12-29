@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.FitSaathi" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0B1416</item>
+        <item name="android:navigationBarColor">#122024</item>
+    </style>
+</resources>
