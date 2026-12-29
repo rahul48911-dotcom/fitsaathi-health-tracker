@@ -168,8 +168,9 @@ object NutritionEngine {
             }
 
             if (bestFood != null) {
+                val baseG = bestFood.baseGrams
                 val qty = when {
-                    grams != null && bestFood.baseGrams != null -> grams / bestFood.baseGrams
+                    grams != null && baseG != null -> grams / baseG
                     grams != null -> max(0.5, grams / 150.0)
                     explicitQty != null -> explicitQty
                     else -> 1.0
